@@ -1,0 +1,8 @@
+torch
+transformers
+Pillow
+requests
+langchain
+langchain-chroma
+langchain-core
+chromadb
