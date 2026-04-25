@@ -15,12 +15,21 @@ def main(data_path, db_path):
     for i, product in enumerate(products):
         _, image_embed = get_product_embeddings(product, model, processor)
         product["image_embedding"] = image_embed.detach().numpy()
-        if (i + 1) % 10 == 0:
-            print(f"  Processed {i + 1}/{len(products)} products")
+        if (i) % 10 == 0:
+            print(f"  Processed {i}/{len(products)} products")
+
+    processed_count = 0
+    for prod in products:
+        if "image_embedding" in prod:
+            processed_count += 1
+    
+    if processed_count < len(products):
+        print("Warning: Not all products processed")
+        products = products[:processed_count - 1]
 
     print("Building vector store...")
     build_vector_store(products, persist_directory=db_path)
-    print("Done. Index saved to:", db_path)
+    print("Index saved.")
 
 
 if __name__ == "__main__":
@@ -28,4 +37,4 @@ if __name__ == "__main__":
     parser.add_argument("--data", default="data/jewellery_products_subset.json")
     parser.add_argument("--db", default="./chroma_db")
     args = parser.parse_args()
-    main(args.data, args.db)
+    main(args.db, args.data)
